@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / Secrets
+.env
+*.key
+*.pem
+
+# Data (large files, user-generated)
+data/raw/*.md
+data/raw/*.txt
+data/raw/*.jsonl
+data/processed/*.jsonl
+data/processed/*.parquet
+data/eval/*.jsonl
+
+# Models (large binary files)
+models/*.bin
+models/*.gguf
+models/*.safetensors
+models/ctf-solver-lora/
+
+# Training artifacts
+training/wandb/
+training/runs/
+*.ckpt
+
+# Temp files from tool execution
+tmp_*
+*.tmp
+
+# Playwright
+playwright-report/
+
+# Logs
+*.log

@@ -1,0 +1,50 @@
+# ─── Core ─────────────────────────────────────────────────────────────────────
+flask==3.0.3
+flask-socketio==5.3.6
+eventlet==0.35.2
+requests>=2.32.1
+pyyaml==6.0.1
+click==8.1.7
+rich==13.7.1
+colorama==0.4.6
+python-dotenv==1.0.1
+tqdm==4.66.4
+
+# ─── Ollama Python client ─────────────────────────────────────────────────────
+ollama==0.2.1
+
+# ─── Binary Exploitation / PWN ────────────────────────────────────────────────
+pwntools==4.12.0
+pyelftools==0.31
+capstone
+ROPgadget==7.4
+
+# ─── Reverse Engineering ──────────────────────────────────────────────────────
+# angr==9.2.95  # Requires capstone 5.0.0.post1, conflicts with other deps
+
+# ─── Cryptography ─────────────────────────────────────────────────────────────
+z3-solver==4.13.0.0
+pycryptodome==3.20.0
+sympy==1.12
+# gmpy2 — install separately: pip install gmpy2 (needs GMP C library)
+
+# ─── Web Exploitation ─────────────────────────────────────────────────────────
+playwright==1.44.0
+beautifulsoup4==4.12.3
+lxml==5.2.2
+
+# ─── Forensics / Steganography ────────────────────────────────────────────────
+Pillow==10.3.0
+scapy==2.5.0
+pyshark==0.6
+# binwalk — install separately: pip install binwalk
+
+# ─── Data Collection / Training ───────────────────────────────────────────────
+datasets==2.19.2
+huggingface_hub==0.23.0
+transformers==4.41.0
+accelerate==0.30.0
+peft==0.11.0
+trl==0.8.6
+# unsloth — install via: pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
+# bitsandbytes — install via: pip install bitsandbytes (Linux/Colab only for training)

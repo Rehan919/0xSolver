@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xSolver — Solve Trace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand">
+            <span class="brand-prefix">&gt;_</span>
+            <span class="brand-name">0xSolver</span>
+            <span class="brand-tag">// SOLVE TRACE</span>
+        </div>
+        <nav class="site-nav">
+            <a href="/" class="nav-link">HOME</a>
+            <a href="/history" class="nav-link">HISTORY</a>
+            <a href="/settings" class="nav-link">SETTINGS</a>
+        </nav>
+    </div>
+</header>
+
+<div class="page-container">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <a href="/" style="color:var(--accent);text-decoration:none;font-size:0.78rem;letter-spacing:1px;">← NEW CHALLENGE</a>
+        {% if result.category %}
+        <span class="meta-badge cat-{{ result.category }} visible">{{ result.category | upper }}</span>
+        {% endif %}
+    </div>
+
+    <!-- Flag result -->
+    {% if result.flag %}
+    <div class="flag-banner" style="margin-bottom:20px;">
+        <div class="flag-label">🚩 FLAG CAPTURED</div>
+        <div class="flag-value">{{ result.flag }}</div>
+        <div class="flag-actions">
+            <button class="flag-btn" onclick="navigator.clipboard.writeText('{{ result.flag }}').then(()=>alert('Copied!'))">COPY FLAG</button>
+        </div>
+    </div>
+    {% else %}
+    <div class="no-flag-banner" style="margin-bottom:20px;">
+        <span class="no-flag-icon">✗</span>
+        <span>No flag found after {{ result.iterations or 0 }} iterations.</span>
+        {% if result.error %}<span style="color:var(--error)"> Error: {{ result.error }}</span>{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Stats row -->
+    <div style="display:flex;gap:20px;margin-bottom:20px;font-size:0.72rem;color:var(--text-dim);letter-spacing:1px;">
+        <span>ITERATIONS: <b style="color:var(--text)">{{ result.iterations or 0 }}</b></span>
+        <span>CATEGORY: <b style="color:var(--accent)">{{ (result.category or 'unknown') | upper }}</b></span>
+        {% if result.error %}
+        <span>ERROR: <b style="color:var(--error)">{{ result.error[:60] }}</b></span>
+        {% endif %}
+    </div>
+
+    <!-- Trace -->
+    <div class="panel" style="padding:16px 20px;">
+        <div class="panel-header">
+            <span class="panel-icon">▶</span>
+            <h2 class="panel-title">FULL REASONING TRACE</h2>
+        </div>
+
+        <div class="trace-container">
+        {% if result.trace %}
+            {% for step in result.trace %}
+            <div class="trace-step {{ step.role }}">
+                <div class="trace-role">{{ step.role | upper }} — iter {{ step.iteration }}</div>
+                <div class="trace-content">{{ step.content }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color:var(--text-dim);font-size:0.8rem;">No trace data available.</p>
+        {% endif %}
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

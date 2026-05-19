@@ -1,0 +1,78 @@
+# ─── 0xSolver Configuration ───────────────────────────────────────────────────
+
+model:
+  # Primary model — used when hardware can run it (e.g. GPU or strong CPU)
+  primary: deepseek-coder:6.7b
+  # Smaller fallback for low-RAM / CPU-only systems
+  fallback: deepseek-coder:1.3b
+  # Inference settings
+  temperature: 0.2       # Low = deterministic, focused reasoning
+  max_tokens: 4096       # Max tokens per LLM response
+  ollama_url: http://localhost:11434
+
+# ─── GPU / Hardware acceleration ─────────────────────────────────────────────
+# Ollama auto-uses NVIDIA / AMD GPUs when CUDA / ROCm is available. These
+# knobs let you tune the offload manually and pick CPU-only mode if desired.
+gpu:
+  # auto = detect NVIDIA / Apple Metal / AMD via Ollama; gpu = force GPU; cpu = force CPU
+  mode: auto
+  # Number of model layers to offload to GPU.
+  #   -1 = all layers (recommended on RTX 4050 / 6GB+ VRAM with 4-bit quant)
+  #    0 = CPU only
+  #   N  = offload first N layers (use if VRAM is tight)
+  num_gpu: -1
+  # Which GPU to use when multiple are present (0-indexed). Most users keep 0.
+  main_gpu: 0
+  # CPU threads for layers that don't fit on GPU. 0 = Ollama auto-picks.
+  num_thread: 0
+  # Context window — bigger is better for ReAct loops, but uses more VRAM.
+  #   GPU users (RTX 4050+): 16384 is comfortable
+  #   CPU users:             4096 is the safe default
+  num_ctx_gpu: 16384
+  num_ctx_cpu: 4096
+  # Auto-promote to primary model when a GPU is detected (else use fallback).
+  auto_select_model: true
+
+agent:
+  max_iterations: 15     # Max ReAct loop iterations before giving up
+  tool_timeout: 30       # Seconds before a tool call is killed
+  memory_window: 8       # Last N steps kept in context (prevents overflow)
+  verbose: true          # Stream thoughts to console/UI
+
+server:
+  host: 0.0.0.0
+  port: 5000
+  debug: false
+  secret_key: "0xsolver-secret-change-me"
+
+tools:
+  enabled:
+    - code_exec
+    - file_analysis
+    - pwn
+    - reversing
+    - crypto
+    - web
+    - forensics
+  timeouts:
+    code_exec: 30
+    web: 15
+    binary: 60
+    angr: 120            # Symbolic execution can take long
+
+training:
+  raw_data_dir: data/raw
+  processed_dir: data/processed
+  eval_dir: data/eval
+  base_model: deepseek-ai/deepseek-coder-6.7b-instruct
+  lora_r: 64
+  lora_alpha: 128
+  learning_rate: 2.0e-4
+  batch_size: 2
+  gradient_accumulation: 4
+  max_seq_length: 4096
+  epochs: 3
+  output_dir: models/ctf-solver-lora
+  # Quantization: "4bit" needs bitsandbytes (Linux/WSL/Colab),
+  # "fp16" works on any CUDA GPU (incl. Windows native), "auto" picks best available.
+  quantization: auto

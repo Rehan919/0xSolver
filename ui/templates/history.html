@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xSolver — History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand">
+            <span class="brand-prefix">&gt;_</span>
+            <span class="brand-name">0xSolver</span>
+            <span class="brand-tag">// HISTORY</span>
+        </div>
+        <nav class="site-nav">
+            <a href="/" class="nav-link">HOME</a>
+            <a href="/history" class="nav-link active">HISTORY</a>
+            <a href="/settings" class="nav-link">SETTINGS</a>
+        </nav>
+    </div>
+</header>
+
+<div class="page-container">
+    <h1 class="page-title">SOLVE HISTORY</h1>
+
+    {% if sessions %}
+    <div class="panel" style="padding:0;overflow:hidden;">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>CATEGORY</th>
+                    <th>FLAG</th>
+                    <th>ITERATIONS</th>
+                    <th>STATUS</th>
+                    <th>TRACE</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in sessions %}
+            {% set r = s.result %}
+            <tr>
+                <td style="color:var(--text-dim)">{{ loop.index }}</td>
+                <td>
+                    {% if r.category %}
+                    <span class="meta-badge cat-{{ r.category }} visible">{{ r.category | upper }}</span>
+                    {% else %}—{% endif %}
+                </td>
+                <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    {% if r.flag %}
+                    <span class="solve-success">{{ r.flag }}</span>
+                    {% else %}
+                    <span class="solve-fail">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ r.iterations or 0 }}</td>
+                <td>
+                    {% if r.flag %}
+                    <span class="solve-success">✓ SOLVED</span>
+                    {% else %}
+                    <span class="solve-fail">✗ FAILED</span>
+                    {% endif %}
+                </td>
+                <td><a href="/result/{{ s.sid or '' }}" style="color:var(--accent);text-decoration:none;font-size:0.72rem;">VIEW →</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center;padding:40px;color:var(--text-dim);">
+        <p style="font-size:1.5rem;margin-bottom:8px;">No solves yet.</p>
+        <a href="/" style="color:var(--accent);text-decoration:none;font-size:0.8rem;">← Back to solver</a>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="0xSolver — Autonomous AI CTF flag extractor. Solves pwn, rev, web, crypto, forensics challenges using local LLM reasoning.">
+    <title>0xSolver — Autonomous CTF Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Scanline overlay -->
+    <div class="scanlines" aria-hidden="true"></div>
+    <!-- Background grid -->
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-prefix">&gt;_</span>
+                <span class="brand-name">0xSolver</span>
+                <span class="brand-tag">// CTF AGENT v1.0</span>
+            </div>
+            <nav class="site-nav">
+                <a href="/" class="nav-link active" id="nav-home">HOME</a>
+                <a href="/history" class="nav-link" id="nav-history">HISTORY</a>
+                <a href="/settings" class="nav-link" id="nav-settings">SETTINGS</a>
+                <div class="ollama-status" id="ollama-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-label">CHECKING...</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="main-wrapper">
+
+        <!-- Left panel: Input -->
+        <section class="panel input-panel" aria-label="Challenge Input">
+            <div class="panel-header">
+                <span class="panel-icon">⬡</span>
+                <h2 class="panel-title">CHALLENGE INPUT</h2>
+            </div>
+
+            <form id="solve-form" novalidate>
+                <!-- Description -->
+                <div class="field-group">
+                    <label class="field-label" for="challenge">
+                        <span class="label-icon">[ DESC ]</span> Challenge Description
+                    </label>
+                    <textarea
+                        id="challenge"
+                        class="field-input"
+                        rows="5"
+                        placeholder="Describe the challenge, paste ciphertext, RSA params, binary info...&#10;&#10;e.g.: RSA challenge — N=..., e=65537, c=..."
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+
+                <!-- File upload -->
+                <div class="field-group">
+                    <label class="field-label" for="file-input">
+                        <span class="label-icon">[ FILE ]</span> Upload File
+                    </label>
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="file-input" name="file" class="dropzone-input">
+                        <div class="dropzone-inner" id="dropzone-display">
+                            <span class="dropzone-icon">⬆</span>
+                            <span class="dropzone-text">Drop file here or click to browse</span>
+                            <span class="dropzone-hint">ELF, PE, .pcap, .png, .zip, .txt …</span>
+                        </div>
+                    </div>
+                    <div class="file-info" id="file-info"></div>
+                </div>
+
+                <!-- URL -->
+                <div class="field-group">
+                    <label class="field-label" for="url-input">
+                        <span class="label-icon">[ URL  ]</span> Challenge URL
+                    </label>
+                    <input type="url" id="url-input" class="field-input" placeholder="http://challenge.ctf.io:9001">
+                </div>
+
+                <!-- Category -->
+                <div class="field-group">
+                    <label class="field-label" for="category">
+                        <span class="label-icon">[ CAT  ]</span> Category
+                    </label>
+                    <div class="select-wrapper">
+                        <select id="category" class="field-input field-select">
+                            <option value="">AUTO-DETECT</option>
+                            <option value="pwn">PWN / BINARY EXPLOITATION</option>
+                            <option value="rev">REVERSE ENGINEERING</option>
+                            <option value="web">WEB EXPLOITATION</option>
+                            <option value="crypto">CRYPTOGRAPHY</option>
+                            <option value="forensics">FORENSICS / STEGO</option>
+                            <option value="misc">MISC / OSINT</option>
+                        </select>
+                        <span class="select-arrow">▾</span>
+                    </div>
+                </div>
+
+                <!-- Category badges -->
+                <div class="cat-badges">
+                    <button type="button" class="cat-badge cat-pwn" data-cat="pwn">PWN</button>
+                    <button type="button" class="cat-badge cat-rev" data-cat="rev">REV</button>
+                    <button type="button" class="cat-badge cat-web" data-cat="web">WEB</button>
+                    <button type="button" class="cat-badge cat-crypto" data-cat="crypto">CRYPTO</button>
+                    <button type="button" class="cat-badge cat-forensics" data-cat="forensics">FORENSICS</button>
+                    <button type="button" class="cat-badge cat-misc" data-cat="misc">MISC</button>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" id="solve-btn" class="solve-btn">
+                    <span class="btn-icon" id="btn-icon">⚡</span>
+                    <span id="btn-text">SOLVE</span>
+                    <div class="btn-glow"></div>
+                </button>
+            </form>
+        </section>
+
+        <!-- Right panel: Terminal output -->
+        <section class="panel output-panel" aria-label="Agent Output">
+            <div class="panel-header">
+                <span class="panel-icon">▶</span>
+                <h2 class="panel-title">AGENT OUTPUT</h2>
+                <div class="output-meta">
+                    <span class="meta-badge" id="category-badge"></span>
+                    <span class="meta-status" id="status-text">READY</span>
+                    <button class="icon-btn" id="clear-btn" title="Clear output">✕</button>
+                    <button class="icon-btn" id="copy-btn" title="Copy output">⎘</button>
+                </div>
+            </div>
+
+            <!-- Iteration bar -->
+            <div class="iter-bar" id="iter-bar">
+                <div class="iter-fill" id="iter-fill" style="width:0%"></div>
+                <span class="iter-label" id="iter-label">0 / 15</span>
+            </div>
+
+            <!-- Terminal -->
+            <div class="terminal" id="terminal" role="log" aria-live="polite" aria-label="Solve output">
+                <div class="terminal-prompt">
+                    <span class="prompt-user">0xSolver</span><span class="prompt-at">@</span><span class="prompt-host">ctf</span><span class="prompt-sep">:~$</span>
+                    <span class="prompt-cursor blink">█</span>
+                </div>
+                <div id="terminal-output"></div>
+            </div>
+
+            <!-- Flag banner (hidden until found) -->
+            <div class="flag-banner hidden" id="flag-banner">
+                <div class="flag-label">🚩 FLAG CAPTURED</div>
+                <div class="flag-value" id="flag-value"></div>
+                <div class="flag-actions">
+                    <button class="flag-btn" id="copy-flag-btn">COPY FLAG</button>
+                    <button class="flag-btn flag-btn-secondary" id="view-trace-btn">VIEW TRACE</button>
+                </div>
+            </div>
+
+            <!-- No-flag banner -->
+            <div class="no-flag-banner hidden" id="no-flag-banner">
+                <span class="no-flag-icon">✗</span>
+                <span class="no-flag-text">No flag found. Try providing more context or a different category.</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast hidden" id="toast"></div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

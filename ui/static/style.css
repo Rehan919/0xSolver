@@ -1,0 +1,5 @@
+/* ── 0xSolver ───────────────────────────────────────────────────
+   This file is intentionally empty.
+   The real stylesheet lives at:  ui/static/css/style.css
+   Flask serves it via:  {{ url_for('static', filename='css/style.css') }}
+   ─────────────────────────────────────────────────────────────── */

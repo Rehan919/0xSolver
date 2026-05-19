@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xSolver — Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand">
+            <span class="brand-prefix">&gt;_</span>
+            <span class="brand-name">0xSolver</span>
+            <span class="brand-tag">// SETTINGS</span>
+        </div>
+        <nav class="site-nav">
+            <a href="/" class="nav-link">HOME</a>
+            <a href="/history" class="nav-link">HISTORY</a>
+            <a href="/settings" class="nav-link active">SETTINGS</a>
+        </nav>
+    </div>
+</header>
+
+<div class="page-container">
+    <h1 class="page-title">CONFIGURATION</h1>
+
+    <div class="settings-card">
+        <h3>⬡ MODEL</h3>
+        <div class="settings-row">
+            <label class="settings-label">Primary Model</label>
+            <input type="text" class="settings-input" id="cfg-primary" value="{{ config.model.primary }}">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Fallback Model</label>
+            <input type="text" class="settings-input" id="cfg-fallback" value="{{ config.model.fallback }}">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Ollama URL</label>
+            <input type="text" class="settings-input" id="cfg-url" value="{{ config.model.ollama_url }}">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Temperature</label>
+            <input type="number" class="settings-input" id="cfg-temp" value="{{ config.model.temperature }}" step="0.05" min="0" max="1">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Max Tokens</label>
+            <input type="number" class="settings-input" id="cfg-maxtok" value="{{ config.model.max_tokens }}" step="256">
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h3>⬡ AGENT</h3>
+        <div class="settings-row">
+            <label class="settings-label">Max Iterations</label>
+            <input type="number" class="settings-input" id="cfg-maxiter" value="{{ config.agent.max_iterations }}" min="1" max="50">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Tool Timeout (s)</label>
+            <input type="number" class="settings-input" id="cfg-timeout" value="{{ config.agent.tool_timeout }}" min="5">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Memory Window</label>
+            <input type="number" class="settings-input" id="cfg-memwin" value="{{ config.agent.memory_window }}" min="1" max="20">
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h3>⬡ GPU / HARDWARE</h3>
+        <div class="settings-row">
+            <label class="settings-label">Mode</label>
+            <div class="select-wrapper">
+                <select id="cfg-gpu-mode" class="settings-input">
+                    <option value="auto" {% if config.gpu and config.gpu.mode == 'auto' %}selected{% endif %}>auto (detect)</option>
+                    <option value="gpu"  {% if config.gpu and config.gpu.mode == 'gpu'  %}selected{% endif %}>force GPU</option>
+                    <option value="cpu"  {% if config.gpu and config.gpu.mode == 'cpu'  %}selected{% endif %}>force CPU</option>
+                </select>
+            </div>
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">GPU Layers (-1 = all)</label>
+            <input type="number" class="settings-input" id="cfg-gpu-layers"
+                   value="{{ (config.gpu.num_gpu if config.gpu else -1) }}" min="-1">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Main GPU Index</label>
+            <input type="number" class="settings-input" id="cfg-gpu-main"
+                   value="{{ (config.gpu.main_gpu if config.gpu else 0) }}" min="0">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">CPU Threads (0 = auto)</label>
+            <input type="number" class="settings-input" id="cfg-gpu-threads"
+                   value="{{ (config.gpu.num_thread if config.gpu else 0) }}" min="0">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Context — GPU</label>
+            <input type="number" class="settings-input" id="cfg-gpu-ctx"
+                   value="{{ (config.gpu.num_ctx_gpu if config.gpu else 16384) }}" step="1024" min="2048">
+        </div>
+        <div class="settings-row">
+            <label class="settings-label">Context — CPU</label>
+            <input type="number" class="settings-input" id="cfg-cpu-ctx"
+                   value="{{ (config.gpu.num_ctx_cpu if config.gpu else 4096) }}" step="512" min="1024">
+        </div>
+        <div class="settings-row" id="gpu-status-row" style="opacity:0.8;">
+            <label class="settings-label">Detected</label>
+            <div class="settings-input" id="gpu-status" style="background:transparent;border:1px dashed #444;">checking…</div>
+        </div>
+    </div>
+
+    <button class="save-btn" id="save-btn">SAVE CONFIGURATION</button>
+    <div id="save-msg" style="margin-top:10px;font-size:0.75rem;color:var(--success);display:none;">✓ Configuration saved.</div>
+</div>
+
+<script>
+document.getElementById("save-btn").addEventListener("click", async () => {
+    const payload = {
+        model: {
+            primary:     document.getElementById("cfg-primary").value,
+            fallback:    document.getElementById("cfg-fallback").value,
+            ollama_url:  document.getElementById("cfg-url").value,
+            temperature: parseFloat(document.getElementById("cfg-temp").value),
+            max_tokens:  parseInt(document.getElementById("cfg-maxtok").value),
+        },
+        agent: {
+            max_iterations: parseInt(document.getElementById("cfg-maxiter").value),
+            tool_timeout:   parseInt(document.getElementById("cfg-timeout").value),
+            memory_window:  parseInt(document.getElementById("cfg-memwin").value),
+        },
+        gpu: {
+            mode:        document.getElementById("cfg-gpu-mode").value,
+            num_gpu:     parseInt(document.getElementById("cfg-gpu-layers").value),
+            main_gpu:    parseInt(document.getElementById("cfg-gpu-main").value),
+            num_thread:  parseInt(document.getElementById("cfg-gpu-threads").value),
+            num_ctx_gpu: parseInt(document.getElementById("cfg-gpu-ctx").value),
+            num_ctx_cpu: parseInt(document.getElementById("cfg-cpu-ctx").value),
+        }
+    };
+    try {
+        const r = await fetch("/api/config", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        const msg = document.getElementById("save-msg");
+        if (d.status === "saved") {
+            msg.style.display = "block";
+            setTimeout(() => msg.style.display = "none", 3000);
+        }
+    } catch(e) {
+        alert("Save failed: " + e.message);
+    }
+});
+
+// Live GPU status
+(async () => {
+    try {
+        const r = await fetch("/api/status");
+        const d = await r.json();
+        const el = document.getElementById("gpu-status");
+        if (d.gpu && d.gpu.detected) {
+            const n = d.gpu.nvidia;
+            el.textContent = n
+                ? `${n.name} — ${n.vram_used_mb}/${n.vram_total_mb} MB VRAM`
+                : `GPU detected (mode: ${d.gpu.mode})`;
+            el.style.color = "#3eff8b";
+        } else {
+            el.textContent = `CPU only (mode: ${d.gpu ? d.gpu.mode : "auto"})`;
+            el.style.color = "#ffb84d";
+        }
+    } catch (e) {
+        document.getElementById("gpu-status").textContent = "status unavailable";
+    }
+})();
+</script>
+</body>
+</html>
